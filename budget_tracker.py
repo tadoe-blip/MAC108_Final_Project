@@ -64,4 +64,82 @@ class BudgetManager:
         print("Categories used:", sorted(self.unique_categories))
 
 
-print("Welcome to Personal Finance & Budget Tracker!")
+def main():
+    manager = BudgetManager()
+
+    print("Welcome to Personal Finance & Budget Tracker!")
+
+    while True:
+        print("\n--- MAIN MENU ---")
+        print("1. Add Transaction")
+        print("2. View Transactions")
+        print("3. Calculate Net Balance")
+        print("4. Currency Conversion")
+        print("5. Exit")
+
+        choice = input("Choose an option: ").strip()
+
+        if choice == "1":
+            transaction_type = input(
+                "Income or Expense: "
+            ).strip().lower()
+
+            if transaction_type not in ("income", "expense"):
+                print("Invalid transaction type.")
+                continue
+
+            try:
+                amount = float(input("Enter amount in USD: "))
+
+                if not 0 < amount < float("inf"):
+                    print("Amount must be positive and finite.")
+                    continue
+
+            except ValueError:
+                print("Please enter a valid number.")
+                continue
+
+            print("Available categories:")
+            for category in CATEGORIES:
+                print(category)
+
+            category = input("Enter category: ").strip().title()
+
+            if category not in CATEGORIES:
+                print("Invalid category.")
+                continue
+
+            date = input("Enter date (YYYY-MM-DD): ").strip()
+
+            if not date:
+                print("Date cannot be empty.")
+                continue
+
+            transaction = Transaction(
+                amount, category, transaction_type, date
+            )
+
+            manager.add_transaction(transaction)
+            print("Transaction added successfully!")
+
+        elif choice == "2":
+            manager.view_transactions()
+            manager.show_categories()
+
+        elif choice == "3":
+            balance = manager.calculate_balance()
+            print(f"Current net balance: ${balance:.2f}")
+
+        elif choice == "4":
+            print("Currency conversion coming soon.")
+
+        elif choice == "5":
+            print("Thank you for using Budget Tracker!")
+            break
+
+        else:
+            print("Invalid option. Please try again.")
+
+
+if __name__ == "__main__":
+    main()
