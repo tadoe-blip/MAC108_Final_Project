@@ -1,14 +1,12 @@
 # MAC 108 Final Project
 # Personal Finance & Budget Tracker
 # Author: Tadoe Oo
-
+import requests
 # Fixed categories using a tuple
 CATEGORIES = (
     "Food", "Rent", "Freelance", "Utilities",
     "Entertainment", "Salary", "Transportation", "Other"
 )
-
-
 class Transaction:
     def __init__(self, amount, category, transaction_type, date):
         self.amount = amount
@@ -64,6 +62,37 @@ class BudgetManager:
         print("Categories used:", sorted(self.unique_categories))
 
 
+# Fetch live exchange rates and convert the balance
+def convert_currency(balance):
+    currency = input("Enter currency code (JPY, EUR, GBP): ").strip().upper()
+    url = "https://open.er-api.com/v6/latest/USD"
+
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+
+        if data.get("result") != "success":
+            print("Unable to retrieve exchange rates.")
+            return
+
+        rates = data["rates"]
+
+        if currency in rates:
+            rate = rates[currency]
+            converted_balance = balance * rate
+
+            print(f"Exchange rate: 1 USD = {rate} {currency}")
+            print(f"Converted balance: {converted_balance:.2f} {currency}")
+        else:
+            print("Invalid currency code.")
+
+    except requests.exceptions.RequestException:
+        print("Connection error. Please try again.")
+
+    except (KeyError, ValueError, TypeError):
+        print("Unable to process exchange rate data.")
+        
 def main():
     manager = BudgetManager()
 
@@ -131,7 +160,8 @@ def main():
             print(f"Current net balance: ${balance:.2f}")
 
         elif choice == "4":
-            print("Currency conversion coming soon.")
+            balance = manager.calculate_balance()
+            convert_currency(balance)
 
         elif choice == "5":
             print("Thank you for using Budget Tracker!")
